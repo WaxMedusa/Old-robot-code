@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.revrobotics.spark.config.SparkBaseConfig;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.*;
@@ -149,8 +150,11 @@ public class RobotContainer {
         boolean isRed = DriverStation.getAlliance()
                 .orElse(DriverStation.Alliance.Red) == DriverStation.Alliance.Red;
 
-        double forward = controller.getLeftY();
-        double strafe = controller.getLeftX();
+        double forward = MathUtil.applyDeadband(controller.getLeftY(), DRIVE_JOYSTICK_DEADBAND);
+        double strafe = MathUtil.applyDeadband(controller.getLeftX(), DRIVE_JOYSTICK_DEADBAND);
+
+        forward = Math.copySign(forward * forward, forward);
+        strafe = Math.copySign(strafe * strafe, strafe);
 
         if (isRed) {
             forward = forward;
