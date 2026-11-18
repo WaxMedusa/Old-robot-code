@@ -17,6 +17,7 @@ public final class Constants {
     // Drive speeds
     public static final double MAX_LINEAR_SPEED_AUTO = 2.0;
     public static final double MAX_LINEAR_SPEED_TELEOP = 2.5;
+    public static final double MAX_LINEAR_ACCELERATION_TELEOP = 1.5;
     public static final double MAX_ANGULAR_SPEED = Math.PI * 0.75;
 
     // Shooter

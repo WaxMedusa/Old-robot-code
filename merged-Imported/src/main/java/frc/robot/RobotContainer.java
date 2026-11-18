@@ -152,9 +152,6 @@ public class RobotContainer {
         double forward = controller.getLeftY();
         double strafe = controller.getLeftX();
 
-        forward = Math.copySign(forward * forward, forward);
-        strafe = Math.copySign(strafe * strafe, strafe);
-
         if (isRed) {
             forward = forward;
         }

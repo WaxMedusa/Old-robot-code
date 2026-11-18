@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static frc.robot.Constants.MAX_LINEAR_ACCELERATION_TELEOP;
 
 import java.util.function.Supplier;
 
@@ -14,6 +15,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -41,6 +43,8 @@ public class Drive extends SubsystemBase {
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
     private final SwerveRequest.FieldCentricFacingAngle fieldCentricFacingAngle = new SwerveRequest.FieldCentricFacingAngle()
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+    private final SlewRateLimiter teleopXLimiter = new SlewRateLimiter(MAX_LINEAR_ACCELERATION_TELEOP);
+    private final SlewRateLimiter teleopYLimiter = new SlewRateLimiter(MAX_LINEAR_ACCELERATION_TELEOP);
     
     // Simple acceleration estimate for shooter prediction (m/s^2)
     private ChassisSpeeds lastRobotSpeeds = new ChassisSpeeds();
@@ -120,6 +124,8 @@ public class Drive extends SubsystemBase {
      * Drive with velocity commands (m/s, rad/s).
      */
     public void drive(double vxMps, double vyMps, double omegaRadPerSec, boolean fieldRelative) {
+        vxMps = teleopXLimiter.calculate(vxMps);
+        vyMps = teleopYLimiter.calculate(vyMps);
         if (fieldRelative) {
             drivetrain.setControl(fieldCentric
                     .withVelocityX(-vxMps)
